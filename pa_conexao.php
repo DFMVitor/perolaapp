@@ -3,7 +3,7 @@
 date_default_timezone_set("America/Sao_Paulo");
 
 // Dados de conexão com o banco online no Aiven
-$host   = "://aivencloud.com";
+$host   = "157.245.128.248";
 $port   = "14851";
 $dbname = "defaultdb";
 $user   = "avnadmin";
