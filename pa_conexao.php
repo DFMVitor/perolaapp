@@ -7,7 +7,7 @@ $host   = "://aivencloud.com";
 $port   = "14851";
 $dbname = "defaultdb";
 $user   = "avnadmin";
-$pass   = "COLE_SUA_SENHA_DO_AIVEN_AQUI";
+$pass   = "AVNS_WnBJ4F48fBWapBtkoH5";
 
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
