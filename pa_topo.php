@@ -44,7 +44,7 @@ $itens = $menus[$perfil] ?? [];
 </head>
 <body>
   <div class="topo">
-    <span class="logo">Pérola App</span>
+    <span class="logo"><img src="imagens/perola-icone.png" alt="Logo Pérola App"> Pérola App</span>
     <span><?= h($titulo) ?></span>
   </div>
 

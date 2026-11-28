@@ -43,7 +43,7 @@ require "pa_topo.php";
 ?>
 
 <div class="login">
-  <div class="letra">P</div>
+  <img class="logo-login" src="imagens/perola-logo.png" alt="Logo Pérola App">
 
   <?php if ($erro != "") { ?>
     <p class="erro"><?= h($erro) ?></p>
