@@ -48,6 +48,7 @@ if (!$pode_gerenciar) {
 }
 
 $lista = [];
+$efetivados = [];
 if (!$sem_vinculo) {
     $consulta = "
         SELECT a.ID_Agendamento, a.Horario, a.Status,
@@ -72,6 +73,31 @@ if (!$sem_vinculo) {
     $sql = $pdo->prepare($consulta);
     $sql->execute($params);
     $lista = $sql->fetchAll();
+
+    // Agendamentos que já foram efetivados nesta data (Realizado ou Pago)
+    $consulta = "
+        SELECT a.ID_Agendamento, a.Horario, a.Status,
+               c.Nome AS cliente,
+               p.Nome AS profissional,
+               GROUP_CONCAT(s.Nome_Servico SEPARATOR ', ') AS servicos
+        FROM agendamentos a
+        JOIN clientes c ON c.ID_Cliente = a.ID_Cliente
+        JOIN profissionais p ON p.ID_Profissional = a.ID_Profissional
+        JOIN agendamento_servicos x ON x.ID_Agendamento = a.ID_Agendamento
+        JOIN servicos s ON s.ID_Servico = x.ID_Servico
+        WHERE a.Data = ? AND a.Status IN ('realizado', 'pago')";
+    $params = [$data];
+
+    if ($prof != "") {
+        $consulta .= " AND a.ID_Profissional = ?";
+        $params[] = $prof;
+    }
+
+    $consulta .= " GROUP BY a.ID_Agendamento, a.Horario, a.Status, c.Nome, p.Nome ORDER BY a.Horario";
+
+    $sql = $pdo->prepare($consulta);
+    $sql->execute($params);
+    $efetivados = $sql->fetchAll();
 }
 
 $profissionais = $pdo->query("SELECT ID_Profissional, Nome FROM profissionais ORDER BY Nome")->fetchAll();
@@ -108,6 +134,7 @@ require "pa_topo.php";
   <button type="submit">Consultar</button>
 </form>
 
+<h2>Aguardando efetivação</h2>
 <div class="tabela">
   <table>
     <tr>
@@ -143,6 +170,32 @@ require "pa_topo.php";
 
 <?php if (count($lista) == 0) { ?>
   <p>Nenhum agendamento pendente nesta data.</p>
+<?php } ?>
+
+<h2>Já efetivados nesta data</h2>
+<div class="tabela">
+  <table>
+    <tr>
+      <th>Horário</th>
+      <th>Cliente</th>
+      <th>Serviço(s)</th>
+      <th>Profissional</th>
+      <th>Status</th>
+    </tr>
+    <?php foreach ($efetivados as $e) { ?>
+    <tr>
+      <td><?= substr($e["Horario"], 0, 5) ?></td>
+      <td><?= h($e["cliente"]) ?></td>
+      <td><?= h($e["servicos"]) ?></td>
+      <td><?= h($e["profissional"]) ?></td>
+      <td><?= h(nomeStatus($e["Status"])) ?></td>
+    </tr>
+    <?php } ?>
+  </table>
+</div>
+
+<?php if (count($efetivados) == 0) { ?>
+  <p>Nenhum agendamento efetivado nesta data.</p>
 <?php } ?>
 
 <?php } ?>
