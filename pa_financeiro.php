@@ -138,6 +138,7 @@ require "pa_topo.php";
       <th>Descrição</th>
       <th>Tipo</th>
       <th>Vencimento</th>
+      <th>Valor</th>
       <th>Situação</th>
       <th class="nao-imprimir">Ação</th>
     </tr>
@@ -147,6 +148,7 @@ require "pa_topo.php";
       <td><?= h($c["descricao"]) ?></td>
       <td><?= $c["tipo"] == "pagar" ? "A pagar" : "A receber" ?></td>
       <td><?= dataBR($c["vencimento"]) ?></td>
+      <td><?= dinheiro($c["valor"]) ?></td>
       <td>
         <?php if ($c["status"] == "aberta") { ?>
           Pendente
