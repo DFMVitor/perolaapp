@@ -254,4 +254,36 @@ tr.receber td { background: #FAF7FD; }
 
   /* evita cortar uma linha ou um cartão no meio da página */
   tr, .cartao { break-inside: avoid; }
+
+  /* CABEÇALHO DOS RELATÓRIOS */
+  .cabecalho-impressao {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #6840C8;
+}
+
+  .cabecalho-impressao img {
+    width: 90px;
+    height: auto;
+}
+
+  .dados-impressao {
+    text-align: right;
+    color: #000;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+  .empresa {
+    font-size: 16px;
+    font-weight: bold;
+    color: #49227D;
+}
+
+}
+
 }

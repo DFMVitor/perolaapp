@@ -44,6 +44,16 @@ $pagina = "relatorios";
 require "pa_topo.php";
 ?>
 
+<div class="so-impressao cabecalho-impressao">
+    <img src="imagens/perola-logo.png" alt="Pérola App">
+
+    <div class="dados-impressao">
+        <div class="empresa">Espaço Parrô</div>
+        <div>Usuário: <?= h($_SESSION["usuario"]["nome"]) ?></div>
+        <div>Emitido em <?= date("d/m/Y H:i") ?></div>
+    </div>
+</div>
+
 <h1>Relatórios</h1>
 
 <form action="pa_relatorios.php" method="get" class="filtros">
@@ -56,7 +66,7 @@ require "pa_topo.php";
   <button type="submit">Gerar</button>
 </form>
 
-<p class="so-impressao">Pérola App · Espaço Parrô · emitido em <?= date("d/m/Y H:i") ?></p>
+
 
 <p>Período: <b><?= dataBR($inicio) ?></b> a <b><?= dataBR($fim) ?></b></p>
 
