@@ -72,9 +72,7 @@ require "pa_topo.php";
     }
 ?>
 
-<p class="so-impressao">
-  Pérola App · Espaço Parrô · Agenda de <b><?= dataBR($data) ?></b> · <?= h($nome_filtro) ?> · emitido em <?= date("d/m/Y H:i") ?>
-</p>
+<?php cabecalhoImpressao(["Agenda de " . dataBR($data), $nome_filtro]); ?>
 
 <form action="pa_agenda.php" method="get" class="filtros">
   <label>Data

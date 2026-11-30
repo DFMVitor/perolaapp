@@ -61,6 +61,7 @@ function nomeForma($forma) {
         "pix"      => "Pix",
         "debito"   => "Cartão de débito",
         "credito"  => "Cartão de crédito",
+        "misto"    => "Misto (mais de uma forma)",
     ];
     return $nomes[$forma] ?? "-";
 }
@@ -130,4 +131,42 @@ function calcularComissao($pdo, $id_profissional, $inicio, $fim) {
         "base"     => $linha[0],
         "comissao" => $linha[1],
     ];
+}
+
+// Quanto já foi recebido de um atendimento (soma dos recebimentos parciais e totais)
+function totalRecebido($pdo, $id_agendamento) {
+    $sql = $pdo->prepare("SELECT COALESCE(SUM(Valor), 0) FROM recebimentos WHERE ID_Agendamento = ?");
+    $sql->execute([$id_agendamento]);
+    return round((float) $sql->fetchColumn(), 2);
+}
+
+// Cabeçalho que só aparece no papel: logo + dados do relatório (mesmo modelo da tela de Relatórios).
+// $linhas = textos extras (período, profissional...). Os textos são protegidos aqui dentro.
+function cabecalhoImpressao($linhas = []) {
+    echo '<div class="so-impressao cabecalho-impressao">';
+    echo '<img src="imagens/perola-logo.png" alt="Pérola App">';
+    echo '<div class="dados-impressao">';
+    echo '<div class="empresa">Espaço Parrô</div>';
+    foreach ($linhas as $linha) {
+        echo '<div>' . h($linha) . '</div>';
+    }
+    echo '<div>Usuário: ' . h($_SESSION["usuario"]["nome"] ?? "") . '</div>';
+    echo '<div>Emitido em ' . date("d/m/Y H:i") . '</div>';
+    echo '</div></div>';
+}
+
+// Descrição de uma conta para mostrar na tela: se for de um atendimento ("Atendimento #5",
+// "Taxa de cartão - atendimento #5"), acrescenta o nome do cliente: "Atendimento #5 - Cliente 05".
+// Contas lançadas à mão (aluguel, luz...) aparecem do jeito que foram digitadas.
+function descricaoConta($pdo, $descricao) {
+    return preg_replace_callback('/atendimento #(\d+)/i', function ($m) use ($pdo) {
+        $sql = $pdo->prepare("
+            SELECT c.Nome
+            FROM agendamentos a
+            JOIN clientes c ON c.ID_Cliente = a.ID_Cliente
+            WHERE a.ID_Agendamento = ?");
+        $sql->execute([$m[1]]);
+        $nome = $sql->fetchColumn();
+        return $nome ? $m[0] . " - " . $nome : $m[0];
+    }, $descricao);
 }

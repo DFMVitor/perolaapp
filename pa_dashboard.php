@@ -30,7 +30,16 @@ function valorPrevisto($pdo, $inicio, $fim) {
         JOIN agendamento_servicos x ON x.ID_Agendamento = a.ID_Agendamento
         WHERE a.Status IN ('agendado', 'remarcado', 'realizado') AND a.Data BETWEEN ? AND ?");
     $sql->execute([$inicio, $fim]);
-    return $sql->fetchColumn();
+    $previsto = $sql->fetchColumn();
+
+    // desconta o que já foi recebido em parte dos atendimentos realizados
+    $sql = $pdo->prepare("
+        SELECT COALESCE(SUM(r.Valor), 0)
+        FROM recebimentos r
+        JOIN agendamentos a ON a.ID_Agendamento = r.ID_Agendamento
+        WHERE a.Status = 'realizado' AND a.Data BETWEEN ? AND ?");
+    $sql->execute([$inicio, $fim]);
+    return $previsto - $sql->fetchColumn();
 }
 
 // Despesas: contas a pagar com vencimento entre duas datas
@@ -104,11 +113,20 @@ $pagos_periodo = contarAgendamentos($pdo, $inicio, $fim, "pago");
 $cancelados_periodo = contarAgendamentos($pdo, $inicio, $fim, "cancelado");
 
 // Serviços realizados que ainda não foram recebidos (pendência, de qualquer data)
+// (o valor é o saldo: o que falta receber, já descontados os recebimentos parciais)
 $sql = $pdo->query("
-    SELECT COUNT(DISTINCT a.ID_Agendamento), COALESCE(SUM(x.Preco), 0)
-    FROM agendamentos a
-    JOIN agendamento_servicos x ON x.ID_Agendamento = a.ID_Agendamento
-    WHERE a.Status = 'realizado'");
+    SELECT COUNT(*), COALESCE(SUM(t.total - t.recebido), 0)
+    FROM (
+        SELECT a.ID_Agendamento,
+               (SELECT COALESCE(SUM(x.Preco), 0)
+                FROM agendamento_servicos x
+                WHERE x.ID_Agendamento = a.ID_Agendamento) AS total,
+               (SELECT COALESCE(SUM(r.Valor), 0)
+                FROM recebimentos r
+                WHERE r.ID_Agendamento = a.ID_Agendamento) AS recebido
+        FROM agendamentos a
+        WHERE a.Status = 'realizado'
+    ) t");
 $linha = $sql->fetch(PDO::FETCH_NUM);
 $aguardando_qtd = $linha[0];
 $aguardando_valor = $linha[1];

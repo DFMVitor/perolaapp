@@ -24,7 +24,7 @@ require "pa_topo.php";
 ?>
 
 <h1>Taxas de cartão</h1>
-<p>Estas taxas são usadas ao concluir um atendimento pago com cartão: a taxa é calculada sobre o valor do atendimento.</p>
+<p>Estas taxas são usadas ao receber um atendimento com cartão: a taxa é calculada sobre o valor recebido no cartão (em recebimentos parciais, sobre cada parcela).</p>
 
 <?php if ($salvo) { ?>
   <p class="ok">Taxas salvas!</p>

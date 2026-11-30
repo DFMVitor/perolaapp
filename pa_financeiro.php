@@ -89,7 +89,7 @@ require "pa_topo.php";
 <h1>Painel financeiro</h1>
 <p class="sub">Período: <b><?= dataBR($inicio) ?></b> a <b><?= dataBR($fim) ?></b></p>
 
-<p class="so-impressao">Pérola App · Espaço Parrô · emitido em <?= date("d/m/Y H:i") ?></p>
+<?php cabecalhoImpressao(["Painel financeiro"]); ?>
 
 <!-- Seletor de período (igual ao do Dashboard) -->
 <div class="dash-acoes nao-imprimir" style="margin: 16px 0;">
@@ -145,7 +145,7 @@ require "pa_topo.php";
     <?php foreach ($lista as $c) { ?>
     <!-- linhas "a receber" ficam com fundo leve; as "a pagar" ficam sem cor -->
     <tr class="<?= $c["tipo"] == "receber" ? "receber" : "" ?>">
-      <td><?= h($c["descricao"]) ?></td>
+      <td><?= h(descricaoConta($pdo, $c["descricao"])) ?></td>
       <td><?= $c["tipo"] == "pagar" ? "A pagar" : "A receber" ?></td>
       <td><?= dataBR($c["vencimento"]) ?></td>
       <td><?= dinheiro($c["valor"]) ?></td>
